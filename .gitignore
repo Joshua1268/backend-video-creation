@@ -1,0 +1,6 @@
+venv/
+venv
+output
+*.json
+*.txt
+*.pyc
