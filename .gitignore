@@ -4,3 +4,5 @@ output
 *.json
 *.txt
 *.pyc
+*jpg
+*mp3
