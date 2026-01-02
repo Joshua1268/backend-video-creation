@@ -1,0 +1,36 @@
+# Dépendances pour la production vidéo automatisée
+
+# API Backend
+fastapi==0.115.5
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+python-dotenv==1.0.0
+
+# Génération audio
+edge-tts==7.2.7
+
+# Montage vidéo
+moviepy==2.2.1
+imageio==2.37.2
+imageio-ffmpeg==0.6.0
+
+# Transcription audio
+openai-whisper==20250625
+
+# Traitement d'images
+pillow==11.3.0
+
+# Téléchargement d'images
+requests==2.32.5
+
+# PyTorch (pour Whisper)
+torch==2.9.1
+
+# Utilitaires
+numpy==2.3.5
+tqdm==4.67.1
+regex==2025.11.3
+
+# Dépendances supplémentaires
+decorator==5.2.1
+proglog==0.1.12
