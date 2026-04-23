@@ -1,26 +1,27 @@
-# 🎬 Générateur de Vidéos Virales TikTok/YouTube Shorts
+# Générateur de Vidéos Virales TikTok/YouTube Shorts
 
 Système automatisé de création de vidéos 9:16 avec narration IA, sous-titres animés, et visuels thématiques. Architecture modulaire professionnelle.
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
-- 🗣️ **Narration IA** : edge-tts avec 20+ voix (FR, EN, ES...)
-- 🎨 **7 Thèmes visuels** : Stoïcisme, Nature, Luxe, Business, etc.
-- 📹 **Images OU Vidéos courtes** : Adaptation selon viral intent
-- 📝 **Sous-titres animés** : Mot-par-mot avec personnalisation complète
-- 🔄 **Boucles parfaites** : Transition seamless fin→début
-- 🎵 **Musique de fond** : 8 tracks libres + upload custom
-- 🚀 **API REST** : Intégration n8n/Zapier/Make
-- 🧩 **Architecture modulaire** : Code propre et scalable
+- **Narration IA** : edge-tts avec 20+ voix (FR, EN, ES...)
+- **7 Thèmes visuels** : Stoïcisme, Nature, Luxe, Business, etc.
+- **Images OU Vidéos courtes** : Adaptation selon viral intent
+- **Sous-titres animés** : Mot-par-mot avec personnalisation complète
+- **Boucles parfaites** : Transition seamless fin→début
+- **Musique de fond** : 8 tracks libres + upload custom
+- **API REST** : Intégration n8n/Zapier/Make
+- **Architecture modulaire** : Code propre et scalable
 
 ---
 
-## 🚀 Installation
+## Installation
 
 ### Prérequis
 - **Python 3.8+**
 - **FFmpeg** : `brew install ffmpeg` (macOS) ou `apt install ffmpeg` (Linux)
 - **ImageMagick** : `brew install imagemagick` (macOS)
+- **Android Studio** (optionnel) : Pour transfert auto vers émulateur
 
 ### Installation
 
@@ -31,7 +32,7 @@ cd content_automatisation
 
 # Environnement virtuel
 python3 -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate # Windows: venv\Scripts\activate
 
 # Dépendances
 pip install -r requirements.txt
@@ -41,9 +42,29 @@ chmod +x scripts/download_music.sh
 ./scripts/download_music.sh
 ```
 
+### Configuration Android (Optionnel)
+
+Pour transférer automatiquement les vidéos vers votre émulateur Android :
+
+```bash
+# 1. Installer Android Studio et créer un émulateur
+
+# 2. Configurer le transfert
+python3 scripts/setup_android.py
+
+# 3. Ou suivre le guide détaillé
+# Voir ANDROID_SETUP.md
+```
+
+**Fonctionnalités Android:**
+- Transfert automatique après génération
+- Détection automatique de l'émulateur
+- Support multi-émulateurs
+- Démarrage automatique optionnel
+
 ---
 
-## 📖 Utilisation
+## Utilisation
 
 ### Mode Script
 
@@ -54,6 +75,7 @@ echo "Silence is the most powerful force..." > input.txt
 # 2. Générer la vidéo
 python main.py
 
+# 3. Vidéo créée dans output/ et transférée automatiquement vers Android (si activé)
 # Résultat: output/final_video.mp4
 ```
 
@@ -102,51 +124,51 @@ curl "http://localhost:6000/video/abc-123" -o video.mp4
 
 ---
 
-## 🎨 Thèmes Visuels
+## Thèmes Visuels
 
 Chaque thème adapte automatiquement les visuels pour créer une identité cohérente :
 
-### 🦁 Stoicism
-**Usage :** Self-improvement masculin, philosophie  
-**Visuels :** Lions solitaires, océans dramatiques, statues antiques, guerriers  
-**Palette :** Sombre, noir, gris, bleu profond  
+### Stoicism
+**Usage :** Self-improvement masculin, philosophie
+**Visuels :** Lions solitaires, océans dramatiques, statues antiques, guerriers
+**Palette :** Sombre, noir, gris, bleu profond
 **Viral sur :** TikTok masculin, YouTube self-help
 
-### 🌿 Nature
-**Usage :** Mindfulness, méditation, bien-être  
-**Visuels :** Forêts, cascades, couchers de soleil, lacs paisibles  
-**Palette :** Vert, bleu, tons terreux  
+### Nature
+**Usage :** Mindfulness, méditation, bien-être
+**Visuels :** Forêts, cascades, couchers de soleil, lacs paisibles
+**Palette :** Vert, bleu, tons terreux
 
-### 💎 Luxury
-**Usage :** Entrepreneuriat, richesse, lifestyle  
-**Visuels :** Supercars, yachts, mansions, champagne, Rolex  
-**Palette :** Or, noir, blanc, argent  
+### Luxury
+**Usage :** Entrepreneuriat, richesse, lifestyle
+**Visuels :** Supercars, yachts, mansions, champagne, Rolex
+**Palette :** Or, noir, blanc, argent
 **Viral sur :** TikTok aspiration, Business content
 
-### 🔥 Motivation
-**Usage :** Fitness, sport, achievement  
-**Visuels :** Gym, athlètes, boxeurs, coureurs, victoires  
-**Palette :** Orange, rouge, or  
+### Motivation
+**Usage :** Fitness, sport, achievement
+**Visuels :** Gym, athlètes, boxeurs, coureurs, victoires
+**Palette :** Orange, rouge, or
 **Recommandé :** Utiliser `use_videos: true`
 
-### 💼 Business
-**Usage :** Corporate, leadership, entrepreneuriat  
-**Visuels :** Bureaux modernes, meetings, handshakes, gratte-ciels  
+### Business
+**Usage :** Corporate, leadership, entrepreneuriat
+**Visuels :** Bureaux modernes, meetings, handshakes, gratte-ciels
 **Palette :** Bleu, gris, professionnel
 
-### 🌑 Dark
-**Usage :** Mystère, suspense, psychologie  
-**Visuels :** Brouillard, ombres, ville de nuit, bougies  
+### Dark
+**Usage :** Mystère, suspense, psychologie
+**Visuels :** Brouillard, ombres, ville de nuit, bougies
 **Palette :** Noir, gris foncé
 
-### ⬜ Minimalist
-**Usage :** Productivité, tech, design  
-**Visuels :** Espaces épurés, géométrie, architecture moderne  
+### Minimalist
+**Usage :** Productivité, tech, design
+**Visuels :** Espaces épurés, géométrie, architecture moderne
 **Palette :** Blanc, noir, minimal
 
 ---
 
-## 🎛️ Configuration API
+## Configuration API
 
 ### VideoRequest (POST /generate)
 
@@ -192,50 +214,50 @@ Chaque thème adapte automatiquement les visuels pour créer une identité cohé
 
 | Langue | Voix | Code |
 |--------|------|------|
-| 🇺🇸 Anglais | Christopher (M) | `en-US-ChristopherNeural` |
-| 🇺🇸 Anglais | Jenny (F) | `en-US-JennyNeural` |
-| 🇺🇸 Anglais | Guy (M) | `en-US-GuyNeural` |
-| 🇫🇷 Français | Henri (M) | `fr-FR-HenriNeural` |
-| 🇫🇷 Français | Denise (F) | `fr-FR-DeniseNeural` |
-| 🇪🇸 Espagnol | Alvaro (M) | `es-ES-AlvaroNeural` |
-| 🇪🇸 Espagnol | Elvira (F) | `es-ES-ElviraNeural` |
+| Anglais | Christopher (M) | `en-US-ChristopherNeural` |
+| Anglais | Jenny (F) | `en-US-JennyNeural` |
+| Anglais | Guy (M) | `en-US-GuyNeural` |
+| Français | Henri (M) | `fr-FR-HenriNeural` |
+| Français | Denise (F) | `fr-FR-DeniseNeural` |
+| Espagnol | Alvaro (M) | `es-ES-AlvaroNeural` |
+| Espagnol | Elvira (F) | `es-ES-ElviraNeural` |
 
 [Liste complète: https://speech.microsoft.com/portal/voicegallery](https://speech.microsoft.com/portal/voicegallery)
 
 ---
 
-## 📦 Structure du Projet
+## Structure du Projet
 
 ```
 content_automatisation/
-├── main.py              # Point d'entrée script (74 lignes)
-├── api.py               # API REST FastAPI (250 lignes)
-├── config.py            # Configuration centrale
-├── requirements.txt     # Dépendances Python
+├── main.py # Point d'entrée script (74 lignes)
+├── api.py # API REST FastAPI (250 lignes)
+├── config.py # Configuration centrale
+├── requirements.txt # Dépendances Python
 │
-├── modules/             # Architecture modulaire
-│   ├── audio.py         # TTS + Transcription Whisper
-│   ├── keywords.py      # Extraction mots-clés multilingue
-│   ├── themes.py        # 7 thèmes visuels + mapping
-│   ├── music.py         # Musique de fond
-│   ├── media_download.py (TODO)
-│   └── video_creation.py (TODO)
+├── modules/ # Architecture modulaire
+│ ├── audio.py # TTS + Transcription Whisper
+│ ├── keywords.py # Extraction mots-clés multilingue
+│ ├── themes.py # 7 thèmes visuels + mapping
+│ ├── music.py # Musique de fond
+│ ├── media_download.py (TODO)
+│ └── video_creation.py (TODO)
 │
-├── scripts/             # Utilitaires
-│   └── download_music.sh
+├── scripts/ # Utilitaires
+│ └── download_music.sh
 │
-├── assets/              # Fichiers générés
-│   ├── audio/           # Fichiers TTS
-│   └── images/          # Images/vidéos téléchargées
+├── assets/ # Fichiers générés
+│ ├── audio/ # Fichiers TTS
+│ └── images/ # Images/vidéos téléchargées
 │
-├── music/               # Musiques de fond (cache)
-├── output/              # Vidéos finales
-└── fonts/               # Polices personnalisées (optionnel)
+├── music/ # Musiques de fond (cache)
+├── output/ # Vidéos finales
+└── fonts/ # Polices personnalisées (optionnel)
 ```
 
 ---
 
-## 💡 Exemples d'Utilisation
+## Exemples d'Utilisation
 
 ### Exemple 1 : Stoïcisme avec Loop
 ```json
@@ -294,7 +316,7 @@ content_automatisation/
 ```
 **Résultat :** Supercars, yachts, champagne
 
-📁 **Tous les exemples disponibles dans `/data/`** :
+**Tous les exemples disponibles dans `/data/`** :
 - `quick_start.json` - Exemples rapides
 - `theme_*.json` - Un fichier par thème (7 thèmes)
 - `advanced_features.json` - Fonctionnalités avancées
@@ -306,42 +328,42 @@ content_automatisation/
 
 ---
 
-## 🎯 Stratégies Virales TikTok/Shorts
+## Stratégies Virales TikTok/Shorts
 
 ### Règle d'Or : Cohérence Visuelle
-- ✅ Utilisez le **MÊME thème** pour toute votre chaîne
-- ✅ Les viewers reconnaissent instantanément votre style
-- ✅ Crée une identité forte = plus de followers
+- Utilisez le **MÊME thème** pour toute votre chaîne
+- Les viewers reconnaissent instantanément votre style
+- Crée une identité forte = plus de followers
 
 ### Thèmes les Plus Viraux
-1. **Stoicism** (🔥🔥🔥🔥🔥) - Marche extrêmement fort pour contenu masculin
-2. **Luxury** (🔥🔥🔥🔥) - Aspirational content = partages
-3. **Motivation** (🔥🔥🔥🔥) - Toujours viral, surtout avec `use_videos: true`
+1. **Stoicism** - Marche extrêmement fort pour contenu masculin
+2. **Luxury** - Aspirational content = partages
+3. **Motivation** - Toujours viral, surtout avec `use_videos: true`
 
 ### Images vs Vidéos
 
 **Images (`use_videos: false`)** :
-- ✅ Plus rapide à générer
-- ✅ Moins de bande passante
-- ✅ Effet Ken Burns pour mouvement
-- ⚠️ Moins engageant
+- Plus rapide à générer
+- Moins de bande passante
+- Effet Ken Burns pour mouvement
+- Moins engageant
 
 **Vidéos (`use_videos: true`)** :
-- ✅ **Plus viral sur TikTok/Shorts**
-- ✅ Mouvement naturel
-- ✅ Meilleur watch time
-- ⚠️ Téléchargement plus long
+- **Plus viral sur TikTok/Shorts**
+- Mouvement naturel
+- Meilleur watch time
+- Téléchargement plus long
 
 **Recommandation :** Utilisez vidéos pour fitness/motivation, images pour stoïcisme/business.
 
 ### Loop Perfect
-- ✅ Toujours activer `enable_loop: true`
-- ✅ La vidéo boucle sans coupure = watch time infini
-- ✅ Algorithme TikTok favorise les vidéos qui bouclent
+- Toujours activer `enable_loop: true`
+- La vidéo boucle sans coupure = watch time infini
+- Algorithme TikTok favorise les vidéos qui bouclent
 
 ---
 
-## 🔧 Architecture Technique
+## Architecture Technique
 
 ### Modules
 
@@ -376,7 +398,7 @@ Le code legacy (main_old.py) contient encore :
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Erreur FFmpeg
 ```
@@ -388,7 +410,7 @@ FileNotFoundError: ffmpeg not found
 ```
 ImageMagick not found
 ```
-**Solution :** `brew install imagemagick`  
+**Solution :** `brew install imagemagick`
 Vérifier que `/opt/homebrew/bin/magick` existe
 
 ### Erreur SSL (macOS)
@@ -398,12 +420,12 @@ SSL: CERTIFICATE_VERIFY_FAILED
 **Solution :** Déjà inclus dans le code (`ssl._create_unverified_context`)
 
 ### Images non pertinentes
-- ✅ Utiliser `keywords` personnalisés dans la requête
-- ✅ Changer de `visual_theme` selon votre niche
-- ✅ Les thèmes mappent automatiquement les concepts abstraits
+- Utiliser `keywords` personnalisés dans la requête
+- Changer de `visual_theme` selon votre niche
+- Les thèmes mappent automatiquement les concepts abstraits
 
 ### Pas de musique
-**Solution :** 
+**Solution :**
 ```bash
 ./scripts/download_music.sh
 ```
@@ -411,7 +433,7 @@ Ou utiliser `background_music_url` dans la requête
 
 ---
 
-## 🚀 Déploiement Production
+## Déploiement Production
 
 ### Docker (Recommandé)
 ```dockerfile
@@ -447,7 +469,7 @@ location /api/ {
 
 ---
 
-## 📊 Performance
+## Performance
 
 - **Génération vidéo** : 30-60s (selon longueur texte)
 - **Téléchargement images** : ~5s par image
@@ -461,7 +483,7 @@ location /api/ {
 
 ---
 
-## 🤝 Contribution
+## Contribution
 
 Code propre et modulaire = facile d'ajouter des fonctionnalités !
 
@@ -477,22 +499,27 @@ Code propre et modulaire = facile d'ajouter des fonctionnalités !
 
 ---
 
-## 📄 Licence
+## Licence
 
 MIT License - Libre d'utilisation commerciale
 
 ---
 
-## 🎬 Crédits
+## Crédits
 
-**Musiques** : Kevin MacLeod (Incompetech) - CC BY 4.0  
-**TTS** : Microsoft Edge TTS  
-**Transcription** : OpenAI Whisper  
-**Vidéos** : Vimeo CDN (domaine public)  
+**Musiques** : Kevin MacLeod (Incompetech) - CC BY 4.0
+**TTS** : Microsoft Edge TTS
+**Transcription** : OpenAI Whisper
+**Vidéos** : Vimeo CDN (domaine public)
 **Images** : LoremFlickr + Picsum Photos
 
 ---
 
-**⭐ Ce projet vous aide ? Star le repo !**
+## Auteur
+
+**Josué Kouassi**
+*ML Engineer & AI Engineer*
+
+Email : josue.kouassi.ds@gmail.com
 
 Pour questions/support : Voir le dossier `/data/` pour tous les exemples et cas d'usage.
