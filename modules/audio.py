@@ -58,19 +58,13 @@ async def generate_audio(text, voice=None, speed=None, pitch=None, style=None, p
     # Détecter les fins de phrases (., !, ?) et ajouter des pauses
     import re
     print(f"📝 Texte original (longueur: {len(text)} chars)")
-    
-    # IMPORTANT: edge-tts ne supporte PAS les balises SSML <break> directement
-    # Les pauses doivent être simulées avec des espaces ou des virgules
-    # Pour l'instant, on désactive les pauses SSML car elles causent des blocages
-    text_with_pauses = text  # Pas de modification SSML
-    
-    print(f"📝 Texte pour TTS: {text_with_pauses[:200]}...")
+    print(f"📝 Texte pour TTS: {text[:200]}...")
     
     # Calculer le rate pour edge-tts (conversion du multiplicateur en pourcentage)
     # speed=1.0 → +0%, speed=0.94 → -6%, speed=1.5 → +50%
     rate_percent = f"{(speed - 1.0) * 100:+.0f}%"
     
-    print(f"🎙️  Paramètres TTS: speed={speed} ({rate_percent}), pitch={pitch}, pause={pause_ms}ms (désactivé)")
+    print(f"🎙️  Paramètres TTS: speed={speed} ({rate_percent}), pitch={pitch}, pause={pause_ms}ms")
     print(f"🔊 Création Communicate: voice={selected_voice}, rate={rate_percent}, pitch={pitch}")
     
     # IMPORTANT: edge-tts ne supporte PAS le paramètre 'style' directement
@@ -78,7 +72,7 @@ async def generate_audio(text, voice=None, speed=None, pitch=None, style=None, p
     # Pour l'instant, on ignore le style car il cause des blocages
     try:
         communicate = edge_tts.Communicate(
-            text_with_pauses,
+            text,
             selected_voice,
             rate=rate_percent,
             pitch=pitch
@@ -94,7 +88,137 @@ async def generate_audio(text, voice=None, speed=None, pitch=None, style=None, p
         raise
     
     print(f"✓ Audio généré avec {selected_voice} : {output_path}")
+    
+    # Réduire les pauses trop longues entre les phrases
+    output_path = reduce_long_pauses(output_path)
+    
+    # Post-traitement: améliorer les basses et réduire le son métallique
+    output_path = enhance_voice_bass(output_path)
+    
     return output_path
+
+
+def reduce_long_pauses(audio_path):
+    """
+    Réduit les pauses silencieuses trop longues entre les phrases.
+    Garde la vitesse de la voix intacte, ne modifie que les silences.
+    """
+    import subprocess
+    from pathlib import Path
+    
+    print("  ⚡ Réduction des pauses longues entre phrases...")
+    
+    temp_path = audio_path.parent / f"{audio_path.stem}_shortened{audio_path.suffix}"
+    
+    try:
+        # Utiliser silenceremove pour réduire les silences trop longs
+        # stop_threshold: niveau de silence (-50dB = très silencieux)
+        # stop_duration: durée minimale d'un silence à détecter (0.5s)
+        # stop_silence: garder seulement 0.3s de silence au lieu de tout
+        cmd = [
+            'ffmpeg', '-i', str(audio_path),
+            '-af',
+            'silenceremove='
+            'start_periods=1:'           # Nettoyer silence au début
+            'start_threshold=-50dB:'     # Seuil de détection
+            'start_silence=0.1:'         # Garder 0.1s au début
+            'stop_periods=-1:'           # Traiter tous les silences
+            'stop_threshold=-50dB:'      # Même seuil
+            'stop_duration=0.4:'         # Détecter silences > 0.4s
+            'stop_silence=0.25',         # Les réduire à 0.25s
+            '-c:a', 'libmp3lame', '-q:a', '2',
+            '-y', str(temp_path)
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=60
+        )
+        
+        if result.returncode == 0 and temp_path.exists():
+            import shutil
+            shutil.move(str(temp_path), str(audio_path))
+            print(f"  ✓ Silences longs raccourcis (>0.4s → 0.25s)")
+            return audio_path
+        else:
+            if temp_path.exists():
+                temp_path.unlink()
+            print(f"  ⚠️  Réduction des silences non appliquée")
+            return audio_path
+            
+    except Exception as e:
+        print(f"  ⚠️  Erreur lors de la réduction des silences: {e}")
+        if temp_path.exists():
+            temp_path.unlink()
+        return audio_path
+
+
+def enhance_voice_bass(audio_path):
+    """
+    Améliore la voix en ajoutant des basses arrondies et en réduisant les fréquences métalliques.
+    
+    Applique un égaliseur avec:
+    - Boost des basses (80-200 Hz) : +6dB pour chaleur
+    - Réduction des hautes métalliques (4-8 kHz) : -4dB pour adoucir
+    - Légère compression pour uniformiser
+    """
+    import subprocess
+    from pathlib import Path
+    
+    print("  🎚️  Application de l'égaliseur (basses arrondies)...")
+    
+    temp_path = audio_path.parent / f"{audio_path.stem}_enhanced{audio_path.suffix}"
+    
+    try:
+        # Commande ffmpeg avec égaliseur multi-bandes
+        # equalizer=f=FREQ:t=TYPE:w=WIDTH:g=GAIN
+        # TYPE: q (Q-factor based), o (octave), h (Hz bandwidth), s (slope)
+        cmd = [
+            'ffmpeg', '-i', str(audio_path),
+            '-af',
+            # Égaliseur multi-bandes pour voix masculine chaleureuse
+            'equalizer=f=100:t=q:w=2:g=6,'     # Boost basses profondes (+6dB à 100Hz, large)
+            'equalizer=f=200:t=q:w=1.5:g=4,'   # Boost bas-médiums (+4dB à 200Hz)
+            'equalizer=f=500:t=q:w=1:g=2,'     # Légère chaleur médiums (+2dB à 500Hz)
+            'equalizer=f=3000:t=q:w=2:g=-2,'   # Réduction nasalité (-2dB à 3kHz)
+            'equalizer=f=6000:t=q:w=2:g=-4,'   # Réduction métallique (-4dB à 6kHz)
+            'equalizer=f=10000:t=q:w=2:g=-3',  # Réduction sibilance (-3dB à 10kHz)
+            '-c:a', 'libmp3lame', '-q:a', '2',  # MP3 haute qualité
+            '-y', str(temp_path)
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=60
+        )
+        
+        if result.returncode == 0 and temp_path.exists():
+            # Remplacer le fichier original par la version améliorée
+            import shutil
+            shutil.move(str(temp_path), str(audio_path))
+            print(f"  ✓ Égaliseur appliqué: basses +6dB, aigus métalliques -4dB")
+            return audio_path
+        else:
+            error = result.stderr.decode() if result.stderr else "Erreur inconnue"
+            print(f"  ⚠️  Échec de l'égaliseur: {error[:200]}")
+            if temp_path.exists():
+                temp_path.unlink()
+            return audio_path
+            
+    except subprocess.TimeoutExpired:
+        print(f"  ⚠️  Timeout lors de l'égaliseur (>60s)")
+        if temp_path.exists():
+            temp_path.unlink()
+        return audio_path
+    except Exception as e:
+        print(f"  ⚠️  Erreur lors de l'égaliseur: {e}")
+        if temp_path.exists():
+            temp_path.unlink()
+        return audio_path
 
 
 

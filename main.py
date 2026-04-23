@@ -9,7 +9,9 @@ from pathlib import Path
 # Configuration
 from config import (
     ensure_directories, WIDTH, HEIGHT, FPS,
-    AUDIO_DIR, IMAGES_DIR, OUTPUT_DIR, INPUT_FILE
+    AUDIO_DIR, IMAGES_DIR, OUTPUT_DIR, INPUT_FILE,
+    ANDROID_AUTO_TRANSFER, ANDROID_EMULATOR_NAME,
+    ANDROID_DESTINATION, ANDROID_AUTO_START_EMULATOR
 )
 
 # Modules
@@ -17,6 +19,7 @@ from modules.audio import generate_audio, transcribe_audio
 from modules.keywords import extract_keywords
 from modules.themes import VISUAL_THEMES
 from modules.music import get_free_background_music, get_music_from_url
+from modules.android_transfer import transfer_to_android, diagnose_android_setup
 
 # Import depuis l'ancien main pour video_creation
 # TODO: Extraire create_video_with_config dans modules/video_creation.py
@@ -93,6 +96,23 @@ async def main():
     print(f"\n✅ VIDÉO CRÉÉE: {video_path}")
     print(f"   Durée: ~{len(text.split()) * 0.5:.1f}s")
     print(f"   Format: {WIDTH}x{HEIGHT}")
+    
+    # 7. Transfert vers Android (si activé)
+    if ANDROID_AUTO_TRANSFER:
+        print("\n📱 Transfert vers Android...")
+        success = transfer_to_android(
+            video_path=str(output_path),
+            destination=ANDROID_DESTINATION,
+            auto_start_emulator=ANDROID_AUTO_START_EMULATOR,
+            emulator_name=ANDROID_EMULATOR_NAME
+        )
+        
+        if success:
+            print(f"✅ Vidéo disponible sur l'émulateur!")
+            print(f"   📍 Emplacement: {ANDROID_DESTINATION}")
+        else:
+            print("⚠️  Le transfert a échoué. Vérifiez la configuration Android.")
+            print("   💡 Utilisez: python -m modules.android_transfer pour diagnostiquer")
     
 
 if __name__ == "__main__":

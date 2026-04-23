@@ -4,9 +4,38 @@ Rendu de sous-titres avec PIL/Pillow pour contourner les bugs de MoviePy TextCli
 PIL garantit que les descenders (y, g, p, q) ne sont JAMAIS coupés.
 """
 from PIL import Image, ImageDraw, ImageFont
-from moviepy.video.VideoClip import ImageClip
+from moviepy.video.VideoClip import ImageClip, VideoClip
 import numpy as np
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import functools
+
+
+# Cache pour les polices chargées (évite de recharger à chaque sous-titre)
+_font_cache = {}
+
+# Pool de threads pour création parallèle des images
+_image_pool = None
+
+
+def get_image_pool():
+    """Récupère ou crée le pool de threads pour création d'images."""
+    global _image_pool
+    if _image_pool is None:
+        _image_pool = ThreadPoolExecutor(max_workers=4)
+    return _image_pool
+
+
+def get_cached_font(font_path, font_size):
+    """Récupère une police du cache ou la charge."""
+    cache_key = (font_path, font_size)
+    if cache_key not in _font_cache:
+        try:
+            _font_cache[cache_key] = ImageFont.truetype(font_path, font_size)
+        except Exception as e:
+            print(f"⚠️  Erreur chargement police {font_path}: {e}")
+            _font_cache[cache_key] = ImageFont.load_default()
+    return _font_cache[cache_key]
 
 
 def create_subtitle_image_pil(
@@ -48,13 +77,8 @@ def create_subtitle_image_pil(
     
     draw = ImageDraw.Draw(img)
     
-    # Charger la police
-    try:
-        font = ImageFont.truetype(font_path, font_size)
-    except Exception as e:
-        print(f"⚠️  Erreur chargement police {font_path}: {e}")
-        # Fallback vers police par défaut
-        font = ImageFont.load_default()
+    # Charger la police depuis le cache (BEAUCOUP plus rapide)
+    font = get_cached_font(font_path, font_size)
     
     # Convertir couleurs en RGB si ce sont des noms
     def color_to_rgb(col):
@@ -147,8 +171,13 @@ def create_pil_subtitle_clip(
         bg_opacity=bg_opacity
     )
     
-    # Créer ImageClip à partir de l'array
-    clip = ImageClip(img_array, duration=duration)
+    # Utiliser VideoClip avec make_frame au lieu de ImageClip (BEAUCOUP plus rapide)
+    from moviepy.video.VideoClip import VideoClip
+    
+    def make_frame(t):
+        return img_array
+    
+    clip = VideoClip(make_frame, duration=duration)
     clip = clip.with_start(start_time)
     
     # IMPORTANT: Position à (0, 0) car le texte est déjà positionné dans l'image
@@ -156,3 +185,52 @@ def create_pil_subtitle_clip(
     clip = clip.with_position((0, 0))
     
     return clip
+
+
+def create_pil_subtitle_clips_batch(subtitle_data_list):
+    """
+    Crée plusieurs clips de sous-titres en parallèle pour meilleures performances.
+    
+    Args:
+        subtitle_data_list: Liste de dicts avec keys: text, duration, start_time, 
+                           font_path, font_size, color, stroke_color, stroke_width,
+                           video_size, position, bg_color, bg_opacity
+    
+    Returns:
+        Liste de clips créés
+    """
+    pool = get_image_pool()
+    
+    # Créer les images PIL en parallèle
+    def create_single_image(data):
+        return create_subtitle_image_pil(
+            text=data['text'],
+            font_path=data['font_path'],
+            font_size=data['font_size'],
+            color=data['color'],
+            stroke_color=data['stroke_color'],
+            stroke_width=data['stroke_width'],
+            image_size=data['video_size'],
+            bg_color=data.get('bg_color'),
+            bg_opacity=data.get('bg_opacity', 0.7)
+        )
+    
+    print(f"    Création parallèle de {len(subtitle_data_list)} images...", flush=True)
+    img_arrays = list(pool.map(create_single_image, subtitle_data_list))
+    print(f"    ✓ Images créées, assemblage des clips...", flush=True)
+    
+    # Créer les clips VideoClip rapidement
+    clips = []
+    for i, (img_array, data) in enumerate(zip(img_arrays, subtitle_data_list)):
+        def make_frame(t, img=img_array):
+            return img
+        
+        clip = VideoClip(make_frame, duration=data['duration'])
+        clip = clip.with_start(data['start_time'])
+        clip = clip.with_position((0, 0))
+        clips.append(clip)
+        
+        if (i + 1) % 50 == 0:
+            print(f"    Assemblage: {i + 1}/{len(subtitle_data_list)}", flush=True)
+    
+    return clips

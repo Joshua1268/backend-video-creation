@@ -91,18 +91,34 @@ def download_from_pexels(keyword, output_path):
         if keyword.lower() in french_to_english:
             keyword = french_to_english[keyword.lower()]
         
+        # Simplifier les mots-clés trop complexes (extraire mots principaux)
+        # Ex: "close up mouth speaking fast" -> "mouth speaking"
+        def simplify_keyword(kw):
+            """Enlève les mots descriptifs pour avoir plus de résultats."""
+            remove_words = ['close', 'up', 'blurred', 'background', 'cinematic', 'dark', 
+                           'aesthetic', 'noir', 'looking', 'fast', 'slow', 'intense', 
+                           'powerful', 'confident', 'nervous', 'awkward', 'desperate',
+                           'serious', 'sharp', 'tall', 'alone', 'into', 'camera']
+            words = kw.lower().split()
+            filtered = [w for w in words if w not in remove_words]
+            return ' '.join(filtered) if filtered else kw
+        
+        # Essayer d'abord avec le mot-clé original
+        search_keyword = keyword
+        simplified = simplify_keyword(keyword)
+        
         # Recherche Pexels avec orientation portrait
         headers = {
             'Authorization': PEXELS_API_KEY
         }
         params = {
-            'query': keyword,
+            'query': search_keyword,
             'orientation': 'portrait',
             'size': 'large',
-            'per_page': 15
+            'per_page': 20  # Augmenté pour plus de choix
         }
         
-        print(f"    → Recherche Pexels pour '{keyword}'...")
+        print(f"    → Recherche Pexels pour '{search_keyword}'...")
         search_url = 'https://api.pexels.com/v1/search'
         response = requests.get(search_url, headers=headers, params=params, timeout=30)
         
@@ -112,13 +128,23 @@ def download_from_pexels(keyword, output_path):
         
         data = response.json()
         
+        # Si pas de résultats, essayer avec mot-clé simplifié
+        if not data.get('photos') and simplified != search_keyword:
+            print(f"    → Aucun résultat, essai avec '{simplified}'...")
+            params['query'] = simplified
+            response = requests.get(search_url, headers=headers, params=params, timeout=30)
+            if response.status_code == 200:
+                data = response.json()
+                search_keyword = simplified
+        
         if not data.get('photos'):
-            print(f"    ✗ Aucune image Pexels pour '{keyword}'")
+            print(f"    ✗ Aucune image Pexels pour '{search_keyword}'")
             return False
         
-        print(f"    → {len(data['photos'])} photos trouvées, téléchargement...")
-        # Prendre une image aléatoire parmi les résultats
-        photo = random.choice(data['photos'])
+        print(f"    → {len(data['photos'])} photos trouvées, sélection aléatoire...")
+        # Prendre une image aléatoire parmi les 10 premiers résultats (meilleurs)
+        top_photos = data['photos'][:10]
+        photo = random.choice(top_photos)
         
         # Télécharger l'image en HD (portrait)
         image_url = photo['src']['large2x']  # 1920x1280 ou mieux
@@ -158,7 +184,8 @@ def download_from_pexels(keyword, output_path):
         # Sauvegarder en qualité maximale
         img.save(output_path, 'JPEG', quality=95, optimize=True)
         
-        print(f"    ✓ Pexels HD {target_width}x{target_height} pour '{keyword}' (par {photo['photographer']})")
+        photographer = photo.get('photographer', 'Unknown')
+        print(f"    ✓ Pexels HD {target_width}x{target_height} pour '{search_keyword}' (par {photographer})")
         return True
         
     except Exception as e:
@@ -172,6 +199,101 @@ def download_from_pixabay(keyword, output_path):
     Fonction gardée pour compatibilité, redirige vers fallback.
     """
     return False
+
+
+def download_video_from_pexels(keyword, output_path):
+    """
+    Télécharge une vidéo courte depuis Pexels.
+    
+    Args:
+        keyword: Mot-clé de recherche
+        output_path: Chemin de destination (.mp4)
+    
+    Returns:
+        bool: True si succès
+    """
+    import os
+    
+    api_key = os.getenv('PEXELS_API_KEY')
+    if not api_key:
+        print(f"    ✗ PEXELS_API_KEY non définie")
+        return False
+    
+    try:
+        # Rechercher des vidéos sur Pexels
+        url = "https://api.pexels.com/videos/search"
+        headers = {"Authorization": api_key}
+        params = {
+            "query": keyword,
+            "per_page": 15,
+            "orientation": "portrait",  # Format 9:16 pour TikTok/Shorts
+            "size": "medium"  # medium = meilleure qualité sans être trop lourd
+        }
+        
+        print(f"    → Recherche Pexels vidéo pour '{keyword}'...")
+        response = requests.get(url, headers=headers, params=params, timeout=15)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if not data.get('videos') or len(data['videos']) == 0:
+            print(f"    ✗ Aucune vidéo trouvée pour '{keyword}'")
+            return False
+        
+        print(f"    → {len(data['videos'])} vidéos trouvées")
+        
+        # Choisir une vidéo aléatoire
+        video = random.choice(data['videos'])
+        
+        # Trouver le fichier vidéo HD en portrait
+        # Priorité: 1080x1920 > 720x1280 > autres formats portrait
+        video_file = None
+        for vf in video['video_files']:
+            width = vf.get('width', 0)
+            height = vf.get('height', 0)
+            
+            # Vérifier que c'est portrait (height > width)
+            if height > width:
+                # Préférer 1080x1920 ou proche
+                if width >= 1080 or height >= 1920:
+                    video_file = vf
+                    break
+                elif not video_file:  # Fallback vers la première portrait trouvée
+                    video_file = vf
+        
+        if not video_file:
+            print(f"    ✗ Aucune vidéo portrait trouvée")
+            return False
+        
+        video_url = video_file['link']
+        video_width = video_file.get('width', 0)
+        video_height = video_file.get('height', 0)
+        
+        print(f"    → Téléchargement vidéo HD {video_width}x{video_height}...")
+        
+        # Télécharger la vidéo
+        video_response = requests.get(video_url, stream=True, timeout=60)
+        video_response.raise_for_status()
+        
+        # Sauvegarder
+        total_size = int(video_response.headers.get('content-length', 0))
+        downloaded = 0
+        
+        with open(output_path, 'wb') as f:
+            for chunk in video_response.iter_content(chunk_size=8192):
+                if chunk:
+                    f.write(chunk)
+                    downloaded += len(chunk)
+                    if total_size > 0:
+                        progress = (downloaded / total_size) * 100
+                        print(f"    → Progression: {progress:.0f}%", end='\r')
+        
+        print(f"\n    ✓ Pexels vidéo {video_width}x{video_height} pour '{keyword}' ({downloaded / 1024 / 1024:.1f} MB)")
+        return True
+        
+    except Exception as e:
+        print(f"    ✗ Erreur Pexels vidéo: {str(e)[:70]}")
+        return False
 
 
 def download_from_picsum(output_path):
@@ -341,51 +463,69 @@ def download_video_from_pixabay(keyword, output_path):
         return False
 
 
-def download_videos(keywords, visual_theme='stoicism'):
+def download_videos(keywords, visual_theme='stoicism', custom_video_keywords=None):
     """
-    Télécharge des vidéos courtes basées sur les mots-clés et le thème visuel.
+    Télécharge des vidéos courtes depuis Pexels basées sur les mots-clés et le thème visuel.
     Alternative aux images statiques pour contenu plus viral.
     
     Args:
-        keywords: Liste de mots-clés
+        keywords: Liste de mots-clés automatiques
         visual_theme: Thème visuel pour adapter les recherches
+        custom_video_keywords: Liste de mots-clés Pexels exacts (prioritaire)
     
     Returns:
         list: Liste des chemins vers les vidéos téléchargées
     """
-    print(f"\n📹 Téléchargement de {len(keywords)} vidéos (thème: {visual_theme})...")
+    if custom_video_keywords:
+        print(f"\n📹 Téléchargement de {len(custom_video_keywords)} vidéos (mots-clés personnalisés)...")
+    else:
+        print(f"\n📹 Téléchargement de {len(keywords)} vidéos (thème: {visual_theme})...")
     
     video_paths = []
     
-    # Utiliser les sujets primaires du thème si disponible
-    theme_config = VISUAL_THEMES.get(visual_theme, {})
-    primary_subjects = theme_config.get('primary_subjects', [])
+    # Utiliser custom_video_keywords en priorité
+    if custom_video_keywords:
+        keywords_to_use = custom_video_keywords
+    else:
+        # Utiliser les sujets primaires du thème si disponible
+        theme_config = VISUAL_THEMES.get(visual_theme, {})
+        primary_subjects = theme_config.get('primary_subjects', [])
+        keywords_to_use = keywords
     
-    for i, keyword in enumerate(keywords, 1):
+    for i, keyword in enumerate(keywords_to_use, 1):
         output_path = IMAGES_DIR / f"video_{i}.mp4"
         
-        print(f"\n  [{i}/{len(keywords)}] Vidéo pour: {keyword}")
+        print(f"\n  [{i}/{len(keywords_to_use)}] Vidéo pour: {keyword}")
         
-        # Si on a des sujets thématiques, les utiliser
-        if primary_subjects and i <= len(primary_subjects):
-            # Utiliser les sujets du thème (rotation)
-            theme_subject = primary_subjects[(i-1) % len(primary_subjects)]
-            search_keyword = theme_subject.split(',')[0]  # Prendre le premier mot
-            print(f"    → Utilise sujet thématique: {search_keyword}")
+        # Si mots-clés personnalisés, les utiliser tels quels
+        if custom_video_keywords:
+            search_keyword = keyword
+            print(f"    → Utilise mot-clé PERSONNALISÉ: '{search_keyword}'")
         else:
-            # Mapper le keyword vers un visuel approprié
-            search_keyword = map_abstract_to_visual(keyword, visual_theme)
+            # Si on a des sujets thématiques, les utiliser
+            theme_config = VISUAL_THEMES.get(visual_theme, {})
+            primary_subjects = theme_config.get('primary_subjects', [])
+            
+            if primary_subjects and i <= len(primary_subjects):
+                # Utiliser les sujets du thème (rotation)
+                theme_subject = primary_subjects[(i-1) % len(primary_subjects)]
+                search_keyword = theme_subject.split(',')[0]  # Prendre le premier mot
+                print(f"    → Utilise sujet thématique: {search_keyword}")
+            else:
+                # Mapper le keyword vers un visuel approprié
+                search_keyword = map_abstract_to_visual(keyword, visual_theme)
         
-        # Télécharger la vidéo
-        success = download_video_from_pixabay(search_keyword, output_path)
+        # Télécharger la vidéo depuis Pexels
+        print(f"    → Recherche Pexels pour '{search_keyword}'...")
+        success = download_video_from_pexels(search_keyword, output_path)
         
         if success:
             video_paths.append(output_path)
         else:
-            # Fallback : créer une image statique à la place
+            # Fallback : utiliser une image à la place
             print(f"    → Fallback: utilisation d'une image...")
             img_path = IMAGES_DIR / f"image_{i}.jpg"
-            download_from_pixabay(search_keyword, img_path)
+            download_from_pexels(search_keyword, img_path)
             video_paths.append(img_path)
     
     print(f"\n✓ {len(video_paths)} médias préparés")

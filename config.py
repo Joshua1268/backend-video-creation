@@ -45,6 +45,12 @@ SUBTITLE_STROKE_WIDTH = 3
 # Transitions
 TRANSITION_DURATION = 0.5
 
+# Android Transfer
+ANDROID_AUTO_TRANSFER = os.getenv("ANDROID_AUTO_TRANSFER", "false").lower() == "true"
+ANDROID_EMULATOR_NAME = os.getenv("ANDROID_EMULATOR_NAME", "Pixel_7_API_34")
+ANDROID_DESTINATION = os.getenv("ANDROID_DESTINATION", "/sdcard/DCIM/ContentAuto/")
+ANDROID_AUTO_START_EMULATOR = os.getenv("ANDROID_AUTO_START_EMULATOR", "false").lower() == "true"
+
 # ImageMagick (macOS)
 if os.path.exists("/opt/homebrew/bin/magick"):
     os.environ["IMAGEMAGICK_BINARY"] = "/opt/homebrew/bin/magick"

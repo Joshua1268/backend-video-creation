@@ -13,7 +13,7 @@ from config import (
     SUBTITLE_STROKE_COLOR, SUBTITLE_STROKE_WIDTH,
     BACKGROUND_MUSIC_VOLUME, OUTPUT_DIR, MUSIC_DIR
 )
-from modules.subtitle_renderer import create_pil_subtitle_clip
+from modules.subtitle_renderer import create_pil_subtitle_clip, create_pil_subtitle_clips_batch
 from modules.music import get_free_background_music, get_music_from_url
 
 
@@ -121,7 +121,7 @@ def create_subtitle_clips(transcription, video_duration):
             txt_clip = create_pil_subtitle_clip(
                 text=word,
                 duration=duration,
-                start_time=start,
+                start_time=start,  # Pas de décalage ici
                 font_path=SUBTITLE_FONT,
                 font_size=SUBTITLE_SIZE,
                 color=SUBTITLE_COLOR,
@@ -139,7 +139,7 @@ def create_subtitle_clips(transcription, video_duration):
     return subtitle_clips
 
 
-def create_subtitle_clips_with_config(transcription, video_duration, config, video_width, video_height):
+def create_subtitle_clips_with_config(transcription, video_duration, config, video_width, video_height, cover_text=None, subtitle_offset=0.0):
     """
     Crée les clips de sous-titres avec configuration personnalisée.
     
@@ -149,11 +149,32 @@ def create_subtitle_clips_with_config(transcription, video_duration, config, vid
         config: Configuration des sous-titres (SubtitleConfig)
         video_width: Largeur de la vidéo
         video_height: Hauteur de la vidéo
+        cover_text: Texte de couverture (ajouté comme premier sous-titre 0-0.1s)
     
     Returns:
         list: Liste de clips de sous-titres
     """
     subtitle_clips = []
+    
+    # Ajouter le cover_text comme premier "sous-titre" si présent
+    if cover_text:
+        print(f"  📸 Ajout cover_text: '{cover_text}' (0.0-0.1s)")
+        cover_clip = create_pil_subtitle_clip(
+            text=cover_text,
+            duration=0.1,
+            start_time=0.0,
+            font_path=config.font,
+            font_size=100,  # Plus grand que les sous-titres normaux
+            color='white',
+            stroke_color='black',
+            stroke_width=8,
+            video_size=(video_width, video_height),
+            position='center',
+            bg_color='black',  # Fond noir pour visibilité
+            bg_opacity=0.7  # Semi-transparent
+        )
+        subtitle_clips.append(cover_clip)
+        print(f"  ✓ Cover_text créé avec fond noir")
     
     # Calculer la position Y en fonction de la config
     if config.position_y is not None:
@@ -169,6 +190,8 @@ def create_subtitle_clips_with_config(transcription, video_duration, config, vid
         if 'words' not in segment:
             continue
         
+        print(f"  🔍 Traitement segment avec {len(segment.get('words', []))} mots...")
+        
         if config.word_by_word:
             # Affichage mot par mot
             words_list = []
@@ -183,6 +206,11 @@ def create_subtitle_clips_with_config(transcription, video_duration, config, vid
                 words_list.append({'word': word, 'start': start, 'end': end})
             
             # Créer les clips en évitant les chevauchements
+            total_words = len(words_list)
+            print(f"    Création de {total_words} sous-titres en mode BATCH...", flush=True)
+            
+            # Préparer les données pour création parallèle
+            batch_data = []
             for i, word_info in enumerate(words_list):
                 word = word_info['word']
                 start = word_info['start']
@@ -206,24 +234,25 @@ def create_subtitle_clips_with_config(transcription, video_duration, config, vid
                 else:
                     duration = natural_duration
                 
-                # SOLUTION DÉFINITIVE: PIL/Pillow pour le rendu des sous-titres
-                # PIL gère PARFAITEMENT les descenders (y, g, p, q) sans AUCUN bug
-                txt_clip = create_pil_subtitle_clip(
-                    text=word,
-                    duration=duration,
-                    start_time=start,
-                    font_path=config.font,
-                    font_size=config.font_size,
-                    color=config.color,
-                    stroke_color=config.stroke_color,
-                    stroke_width=config.stroke_width,
-                    video_size=(video_width, video_height),
-                    position=config.position,
-                    bg_color=config.bg_color,
-                    bg_opacity=config.bg_opacity
-                )
-                
-                subtitle_clips.append(txt_clip)
+                batch_data.append({
+                    'text': word,
+                    'duration': duration,
+                    'start_time': start + subtitle_offset,  # Décalage pour éviter superposition avec cover_text
+                    'font_path': config.font,
+                    'font_size': config.font_size,
+                    'color': config.color,
+                    'stroke_color': config.stroke_color,
+                    'stroke_width': config.stroke_width,
+                    'video_size': (video_width, video_height),
+                    'position': config.position,
+                    'bg_color': config.bg_color,
+                    'bg_opacity': config.bg_opacity
+                })
+            
+            # Créer tous les clips en parallèle (RAPIDE!)
+            word_clips = create_pil_subtitle_clips_batch(batch_data)
+            subtitle_clips.extend(word_clips)
+            print(f"    ✓ {len(word_clips)} sous-titres créés", flush=True)
         else:
             # Affichage par phrase/segment - AUSSI avec PIL pour éviter bugs
             text = segment['text'].strip()
@@ -402,9 +431,13 @@ def create_video_with_config(image_paths, audio_path, transcription, subtitle_co
     num_images = len(image_paths)
     duration_per_image = total_duration / num_images
     
-    # Créer les clips d'images
-    if video_config.apply_ken_burns:
-        print("  Application des effets Ken Burns...")
+    # Détecter si on a des vidéos ou des images
+    has_videos = any(str(path).endswith(('.mp4', '.mov', '.avi', '.webm')) for path in image_paths)
+    
+    # Créer les clips
+    if video_config.apply_ken_burns and not has_videos:
+        # Ken Burns seulement pour les images
+        print("  Application des effets Ken Burns sur les images...")
         image_clips = []
         for i, img_path in enumerate(image_paths):
             direction = 'zoom_in' if i % 2 == 0 else 'zoom_out'
@@ -416,37 +449,93 @@ def create_video_with_config(image_paths, audio_path, transcription, subtitle_co
             clip = clip.with_start(i * duration_per_image)
             image_clips.append(clip)
     else:
-        print("  Création des clips d'images...")
+        if has_videos:
+            print("  Chargement et découpage des vidéos...")
+        else:
+            print("  Création des clips d'images...")
+        
         image_clips = []
-        for i, img_path in enumerate(image_paths):
-            clip = ImageClip(str(img_path), duration=duration_per_image)
-            clip = clip.resized(height=video_config.height)
-            if clip.w < video_config.width:
-                clip = clip.resized(width=video_config.width)
-            clip = clip.with_position(('center', 'center'))
-            clip = clip.with_start(i * duration_per_image)
-            image_clips.append(clip)
+        for i, media_path in enumerate(image_paths):
+            # Vérifier si c'est une vidéo ou une image
+            if str(media_path).endswith(('.mp4', '.mov', '.avi', '.webm')):
+                # C'est une vidéo
+                video_clip = VideoFileClip(str(media_path))
+                
+                # Ajuster la durée
+                if video_clip.duration > duration_per_image:
+                    # Vidéo plus longue: prendre un extrait aléatoire
+                    import random
+                    max_start = video_clip.duration - duration_per_image
+                    start_time = random.uniform(0, max(0, max_start))
+                    video_clip = video_clip.subclipped(start_time, start_time + duration_per_image)
+                else:
+                    # Vidéo plus courte: boucler
+                    video_clip = video_clip.looped(duration=duration_per_image)
+                
+                # Redimensionner pour format 9:16
+                video_clip = video_clip.resized(height=video_config.height)
+                if video_clip.w < video_config.width:
+                    video_clip = video_clip.resized(width=video_config.width)
+                
+                # Couper si nécessaire pour avoir exactement les bonnes dimensions
+                if video_clip.w > video_config.width:
+                    # Crop horizontal (centré)
+                    x_center = video_clip.w // 2
+                    x1 = x_center - (video_config.width // 2)
+                    x2 = x1 + video_config.width
+                    video_clip = video_clip.cropped(x1=x1, x2=x2)
+                
+                clip = video_clip.with_position(('center', 'center'))
+                clip = clip.with_start(i * duration_per_image)
+                image_clips.append(clip)
+            else:
+                # C'est une image
+                clip = ImageClip(str(media_path), duration=duration_per_image)
+                clip = clip.resized(height=video_config.height)
+                if clip.w < video_config.width:
+                    clip = clip.resized(width=video_config.width)
+                clip = clip.with_position(('center', 'center'))
+                clip = clip.with_start(i * duration_per_image)
+                image_clips.append(clip)
     
     # Composer la vidéo de base
     print("  Assemblage des clips...")
-    video = CompositeVideoClip(image_clips, size=(video_config.width, video_config.height))
+    # Composer la vidéo de base
+    print("  Assemblage des clips...")
+    video = CompositeVideoClip(image_clips, size=(video_config.width, video_config.height), bg_color=(0, 0, 0))
     video = video.with_duration(total_duration)
     
-    # Ajouter les sous-titres avec configuration
+    # Déterminer si on a un cover_text
+    cover_text = None
+    audio_delay = 0.0
+    subtitle_offset = 0.0
+    if hasattr(video_config, 'cover_text') and video_config.cover_text:
+        cover_text = video_config.cover_text
+        audio_delay = 0.1  # Décaler l'audio de 0.1s
+        subtitle_offset = 0.15  # Décaler les sous-titres de 0.15s pour éviter superposition
+        print(f"  📸 Cover text activé: '{cover_text}' (audio +0.1s, sous-titres +0.15s)")
+    
+    # Ajouter les sous-titres (cover_text inclus comme premier sous-titre)
     print("  Ajout des sous-titres...")
     subtitle_clips = create_subtitle_clips_with_config(
         transcription,
         total_duration,
         subtitle_config,
         video_config.width,
-        video_config.height
+        video_config.height,
+        cover_text=cover_text,
+        subtitle_offset=subtitle_offset
     )
     
     # Composer vidéo finale avec sous-titres
     if subtitle_clips:
+        print(f"  Composition finale avec {len(subtitle_clips)} sous-titres...")
         video = CompositeVideoClip([video] + subtitle_clips)
     
-    # Ajouter l'audio de la voix
+    # Ajouter l'audio de la voix (décalé si cover_text présent)
+    if audio_delay > 0:
+        print(f"  🔄 Décalage audio de {audio_delay}s...")
+        audio = audio.with_start(audio_delay)
     video = video.with_audio(audio)
     
     # Gestion de la musique de fond avec priorités et cache

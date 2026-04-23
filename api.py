@@ -13,7 +13,11 @@ import asyncio
 import sys
 
 # Configuration
-from config import ensure_directories, AUDIO_DIR, OUTPUT_DIR
+from config import (
+    ensure_directories, AUDIO_DIR, OUTPUT_DIR,
+    ANDROID_AUTO_TRANSFER, ANDROID_EMULATOR_NAME,
+    ANDROID_DESTINATION, ANDROID_AUTO_START_EMULATOR
+)
 
 # Modules
 from modules.audio import generate_audio, transcribe_audio
@@ -21,6 +25,7 @@ from modules.keywords import extract_keywords
 from modules.themes import VISUAL_THEMES
 from modules.media_download import download_images, download_videos
 from modules.video_creation import create_video_with_config
+from modules.android_transfer import transfer_to_android
 
 app = FastAPI(title="API Génération Vidéo Virale", version="2.0.0")
 
@@ -57,7 +62,7 @@ class VideoConfig(BaseModel):
     width: Optional[int] = Field(default=1080, ge=720, le=4096)
     height: Optional[int] = Field(default=1920, ge=720, le=4096)
     fps: Optional[int] = Field(default=30, ge=15, le=60)
-    num_images: Optional[int] = Field(default=5, ge=1, le=20)
+    num_images: Optional[int] = Field(default=5, ge=1, le=50)
     apply_ken_burns: Optional[bool] = Field(default=True)
     ken_burns_zoom_speed: Optional[float] = Field(default=0.1, ge=0.01, le=0.5, description="Vitesse du zoom Ken Burns (0.01=très lent, 0.5=très rapide)")
     enable_loop: Optional[bool] = Field(default=False, description="Créer une boucle parfaite (LENT, désactivé par défaut - TikTok/YouTube boucle automatiquement)")
@@ -68,6 +73,12 @@ class VideoConfig(BaseModel):
     visual_theme: Optional[str] = Field(default="stoicism")
     use_videos: Optional[bool] = Field(default=False)
     custom_image_keywords: Optional[List[str]] = Field(default=None, description="Mots-clés Pexels exacts pour les images (ex: 'wolf eyes', 'dark forest'). Si fourni, ignore la logique automatique.")
+    custom_video_keywords: Optional[List[str]] = Field(default=None, description="Mots-clés Pexels exacts pour les vidéos portrait (ex: 'man walking fog', 'rain city night'). Si fourni, ignore la logique automatique.")
+    cover_text: Optional[str] = Field(default=None, description="Texte affiché 0.1s sur la première image/vidéo pour la couverture TikTok (ex: 'NEVER LOOK AWAY'). Invisible pendant la lecture.")
+    # Android Transfer
+    android_transfer: Optional[bool] = Field(default=None, description="Transférer vers Android (None=utiliser config .env, True=forcer, False=désactiver)")
+    android_emulator: Optional[str] = Field(default=None, description="Nom de l'émulateur cible (None=utiliser config .env)")
+    android_destination: Optional[str] = Field(default=None, description="Dossier sur Android (None=utiliser config .env)")
 
 
 class VideoRequest(BaseModel):
@@ -133,6 +144,7 @@ async def process_video_job(
         
         print(f"\n🔍 DEBUG: Keywords = {keywords}")
         print(f"🔍 DEBUG: custom_image_keywords = {video_config.custom_image_keywords}")
+        print(f"🔍 DEBUG: custom_video_keywords = {video_config.custom_video_keywords}")
         print(f"🔍 DEBUG: Lancement ThreadPoolExecutor...")
         
         # Exécuter les téléchargements dans un thread pool (évite de bloquer l'async)
@@ -140,10 +152,14 @@ async def process_video_job(
         try:
             with concurrent.futures.ThreadPoolExecutor() as executor:
                 if use_videos:
-                    print("🔍 DEBUG: Mode vidéos")
+                    print("🔍 DEBUG: Mode vidéos - appel download_videos()...")
                     media_paths = await asyncio.get_event_loop().run_in_executor(
                         executor,
-                        lambda: download_videos(keywords, visual_theme)
+                        lambda: download_videos(
+                            keywords, 
+                            visual_theme,
+                            custom_video_keywords=video_config.custom_video_keywords
+                        )
                     )
                 else:
                     print("🔍 DEBUG: Mode images - appel download_images()...")
@@ -186,6 +202,36 @@ async def process_video_job(
         jobs_db[job_id]["video_url"] = f"/video/{job_id}"
         jobs_db[job_id]["completed_at"] = datetime.now().isoformat()
         
+        # Transfert Android (si activé)
+        android_enabled = video_config.android_transfer if video_config.android_transfer is not None else ANDROID_AUTO_TRANSFER
+        
+        if android_enabled:
+            jobs_db[job_id]["progress"] = 95
+            jobs_db[job_id]["message"] = "Transfert vers Android..."
+            
+            emulator_name = video_config.android_emulator or ANDROID_EMULATOR_NAME
+            destination = video_config.android_destination or ANDROID_DESTINATION
+            
+            try:
+                success = transfer_to_android(
+                    video_path=str(output_video),
+                    destination=destination,
+                    auto_start_emulator=ANDROID_AUTO_START_EMULATOR,
+                    emulator_name=emulator_name
+                )
+                
+                if success:
+                    jobs_db[job_id]["message"] = "Vidéo créée et transférée vers Android!"
+                    print(f"✅ Vidéo {job_id} transférée vers Android")
+                else:
+                    jobs_db[job_id]["message"] = "Vidéo créée (transfert Android échoué)"
+                    print(f"⚠️ Échec transfert Android pour {job_id}")
+            except Exception as e:
+                print(f"⚠️ Erreur transfert Android: {e}")
+                jobs_db[job_id]["message"] = "Vidéo créée (erreur transfert Android)"
+            
+            jobs_db[job_id]["progress"] = 100
+        
     except Exception as e:
         jobs_db[job_id]["status"] = "failed"
         jobs_db[job_id]["error"] = str(e)
@@ -200,12 +246,24 @@ async def root():
     return {
         "name": "API Génération Vidéo Virale",
         "version": "2.0.0",
-        "features": ["Thèmes visuels", "Vidéos courtes", "Loop parfait"],
+        "features": [
+            "Thèmes visuels",
+            "Vidéos courtes",
+            "Loop parfait",
+            "Transfert Android automatique"
+        ],
         "themes": list(VISUAL_THEMES.keys()),
+        "android": {
+            "enabled": ANDROID_AUTO_TRANSFER,
+            "emulator": ANDROID_EMULATOR_NAME,
+            "destination": ANDROID_DESTINATION
+        },
         "endpoints": {
             "POST /generate": "Créer une vidéo",
             "GET /status/{job_id}": "Statut du job",
-            "GET /video/{job_id}": "Télécharger la vidéo"
+            "GET /video/{job_id}": "Télécharger la vidéo",
+            "GET /jobs": "Lister tous les jobs",
+            "DELETE /job/{job_id}": "Supprimer un job"
         }
     }
 
