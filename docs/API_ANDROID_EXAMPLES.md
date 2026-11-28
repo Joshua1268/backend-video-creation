@@ -1,6 +1,6 @@
 # Exemples d'utilisation de l'API avec transfert Android
 
-## 📱 Transfert Android via API
+## Transfert Android via API
 
 ### Utilisation par défaut (selon .env)
 
@@ -76,7 +76,7 @@ curl -X POST "http://localhost:6000/generate" \
 
 ---
 
-## 📊 Vérifier le statut avec transfert Android
+## Vérifier le statut avec transfert Android
 
 ```bash
 # 1. Créer une vidéo
@@ -102,7 +102,7 @@ curl "http://localhost:6000/status/$JOB_ID" | jq
 
 ---
 
-## 🔧 Configuration de l'API
+## Configuration de l'API
 
 ### Vérifier la config Android de l'API
 
@@ -119,7 +119,7 @@ curl http://localhost:6000/ | jq '.android'
 
 ---
 
-## 📋 Exemples Complets
+## Exemples Complets
 
 ### Exemple 1: Vidéo nature avec transfert
 
@@ -199,16 +199,16 @@ for TEXT in "${TEXTS[@]}"; do
     sleep 5
   done
   
-  echo "✅ Terminé!"
+  echo "Terminé!"
   echo ""
 done
 
-echo "🎉 Toutes les vidéos sont générées et transférées!"
+echo "Toutes les vidéos sont générées et transférées!"
 ```
 
 ---
 
-## 🐍 Python avec requests
+## Python avec requests
 
 ```python
 import requests
@@ -247,11 +247,11 @@ def generate_video_with_android(text, theme="stoicism", transfer=True):
         print(f"  [{progress}%] {message}")
         
         if status == "completed":
-            print(f"✅ {status_data['message']}")
+            print(f"{status_data['message']}")
             return job_id, status_data["video_url"]
         
         elif status == "failed":
-            print(f"❌ Erreur: {status_data.get('error')}")
+            print(f"Erreur: {status_data.get('error')}")
             return None, None
         
         time.sleep(3)
@@ -265,17 +265,17 @@ if __name__ == "__main__":
     ]
     
     for text in texts:
-        print(f"\n📹 Génération: {text}")
+        print(f"\nGénération: {text}")
         job_id, video_url = generate_video_with_android(text)
         
         if video_url:
-            print(f"📱 Vidéo disponible dans l'émulateur!")
-            print(f"🔗 URL: {API_URL}{video_url}")
+            print(f"Vidéo disponible dans l'émulateur!")
+            print(f"URL: {API_URL}{video_url}")
 ```
 
 ---
 
-## 🎯 Cas d'Usage
+## Cas d'Usage
 
 ### 1. Automation n8n/Zapier
 
@@ -314,7 +314,7 @@ Répondre automatiquement à un message avec une vidéo générée et transfér�
 
 ---
 
-## ⚙️ Configuration Recommandée
+## Configuration Recommandée
 
 Pour API + Android optimal :
 
@@ -338,7 +338,7 @@ uvicorn api:app --reload --host 0.0.0.0 --port 6000
 
 ---
 
-## 📝 Notes
+## Notes
 
 - **Performance** : Le transfert ajoute ~1-2 secondes au job
 - **Émulateur** : Doit être démarré avant (ou activer `ANDROID_AUTO_START_EMULATOR`)

@@ -73,7 +73,7 @@ def test_android_setup():
         print("   → Démarrez un émulateur pour activer le transfert")
     else:
         print("❌ CONFIGURATION INCOMPLÈTE")
-        print("   → Consultez ANDROID_SETUP.md pour l'installation")
+        print("   → Consultez docs/ANDROID_SETUP.md pour l'installation")
     print("=" * 60 + "\n")
     
     return success

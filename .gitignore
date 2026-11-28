@@ -6,7 +6,7 @@ output
 *jpg
 *mp3
 *mp4
-DS_Store
+.DS_Store
 __pycache__/
 .env
 ino

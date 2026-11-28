@@ -1,4 +1,4 @@
-# 🎙️ Guide Paramètres TTS (Text-to-Speech)
+# Guide Paramètres TTS (Text-to-Speech)
 
 ## Nouveaux Paramètres Disponibles
 
@@ -58,7 +58,7 @@
   - `angry` = En colère
   - `fearful` = Craintif
 
-**⚠️ IMPORTANT**: Certaines voix ne supportent pas tous les styles. Si non supporté, le paramètre sera ignoré.
+**IMPORTANT**: Certaines voix ne supportent pas tous les styles. Si non supporté, le paramètre sera ignoré.
 
 **Exemple**:
 ```json
@@ -118,7 +118,7 @@
 
 ## Recommandations par Type de Contenu
 
-### 🎭 Contenu Dramatique/Mystérieux
+### Contenu Dramatique/Mystérieux
 ```json
 {
   "voice": "en-US-GuyNeural",
@@ -131,7 +131,7 @@
 }
 ```
 
-### 📚 Narration d'Histoire
+### Narration d'Histoire
 ```json
 {
   "voice": "en-GB-RyanNeural",
@@ -144,7 +144,7 @@
 }
 ```
 
-### 💪 Motivation/Inspiration
+### Motivation/Inspiration
 ```json
 {
   "voice": "en-US-DavisNeural",
@@ -157,7 +157,7 @@
 }
 ```
 
-### 🎓 Éducatif/Informatif
+### Éducatif/Informatif
 ```json
 {
   "voice": "en-US-ChristopherNeural",

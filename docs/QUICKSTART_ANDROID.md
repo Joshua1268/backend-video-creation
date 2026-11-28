@@ -1,6 +1,6 @@
-# 📱 Guide Rapide - Transfert Android
+# Guide Rapide - Transfert Android
 
-## 🚀 Démarrage Rapide (3 étapes)
+## Démarrage Rapide (3 étapes)
 
 ### 1. Vérifier votre configuration
 
@@ -10,9 +10,9 @@ python3 -m modules.android_transfer
 ```
 
 Vous devriez voir:
-- ✅ ADB trouvé
-- ✅ Émulateurs disponibles
-- ✅ Appareils connectés (si émulateur démarré)
+- ADB trouvé
+- Émulateurs disponibles
+- Appareils connectés (si émulateur démarré)
 
 ### 2. Démarrer votre émulateur
 
@@ -38,7 +38,7 @@ adb devices
 python3 main.py
 ```
 
-## 📋 Commandes Utiles
+## Commandes Utiles
 
 ```bash
 # Diagnostic complet
@@ -60,7 +60,7 @@ adb push output/final_video.mp4 /sdcard/DCIM/
 adb shell am start -a android.intent.action.VIEW -t image/*
 ```
 
-## ⚙️ Configuration (.env)
+## Configuration (.env)
 
 ```env
 # Activer/désactiver le transfert automatique
@@ -76,7 +76,7 @@ ANDROID_DESTINATION=/sdcard/DCIM/ContentAuto/
 ANDROID_AUTO_START_EMULATOR=false
 ```
 
-## 🔧 Problèmes Courants
+## Problèmes Courants
 
 ### ADB non trouvé
 ```bash
@@ -102,7 +102,7 @@ adb devices
 # Copier le nom exact dans .env
 ```
 
-## 🎯 Workflow Quotidien
+## Workflow Quotidien
 
 ```bash
 # Matin: Démarrer l'émulateur
@@ -115,7 +115,7 @@ python3 main.py
 # Ouvrir la galerie pour poster
 ```
 
-## 📍 Où Trouver les Vidéos sur Android
+## Où Trouver les Vidéos sur Android
 
 - **Galerie** → Album "DCIM"
 - **Google Photos** → Dossier "ContentAuto"

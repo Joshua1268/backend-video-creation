@@ -1,6 +1,6 @@
-# 📱 Transférer des Vidéos Existantes
+# Transférer des Vidéos Existantes
 
-## 🚀 Utilisation Rapide
+## Utilisation Rapide
 
 ### Méthode 1 : Script Python (Recommandé)
 
@@ -35,22 +35,22 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
 
 ---
 
-## 📋 Exemples
+## Exemples
 
 ### Transférer une seule vidéo
 
 ```bash
 $ python3 transfer_video.py
 
-📹 Vidéos disponibles (3):
+Vidéos disponibles (3):
   1. video_123.mp4 (14 MB)
   2. video_456.mp4 (32 MB)
   3. video_789.mp4 (18 MB)
 
-🔢 Choisir une vidéo: 2
+Choisir une vidéo: 2
 
-📤 Transfert de video_456.mp4...
-✅ Vidéo transférée avec succès!
+Transfert de video_456.mp4...
+Vidéo transférée avec succès!
 ```
 
 ### Transférer toutes les vidéos
@@ -58,24 +58,24 @@ $ python3 transfer_video.py
 ```bash
 $ python3 transfer_video.py
 
-📹 Vidéos disponibles (3):
+Vidéos disponibles (3):
   1. video_123.mp4 (14 MB)
   2. video_456.mp4 (32 MB)
   3. video_789.mp4 (18 MB)
 
-🔢 Choisir une vidéo: a
+Choisir une vidéo: a
 
-📤 Transfert de 3 vidéos...
-[1/3] video_123.mp4 ✅
-[2/3] video_456.mp4 ✅
-[3/3] video_789.mp4 ✅
+Transfert de 3 vidéos...
+[1/3] video_123.mp4 
+[2/3] video_456.mp4 
+[3/3] video_789.mp4 
 
-✅ 3/3 vidéos transférées!
+3/3 vidéos transférées!
 ```
 
 ---
 
-## 🔧 Dépannage
+## Dépannage
 
 ### Problème : "Aucune vidéo trouvée"
 
@@ -110,7 +110,7 @@ adb start-server
 
 ---
 
-## 📍 Où Trouver les Vidéos sur Android
+## Où Trouver les Vidéos sur Android
 
 **Emplacements :**
 - `/sdcard/DCIM/ContentAuto/` (par défaut)
@@ -128,7 +128,7 @@ adb shell am start -a android.intent.action.VIEW -t video/*
 
 ---
 
-## 💡 Cas d'Usage
+## Cas d'Usage
 
 ### Transférer après génération manuelle
 
@@ -162,7 +162,7 @@ python3 transfer_video.py
 
 ---
 
-## 🎯 Workflow Complet
+## Workflow Complet
 
 ```bash
 # Option A : Transfert automatique (recommandé)
@@ -175,7 +175,7 @@ python3 transfer_video.py  # Transférer après validation
 
 ---
 
-## 📊 Commandes Utiles
+## Commandes Utiles
 
 ```bash
 # Voir les vidéos locales
@@ -196,4 +196,4 @@ adb pull /sdcard/DCIM/ContentAuto/video_123.mp4 ./backup/
 
 ---
 
-**✨ Simple et efficace!**
+**Simple et efficace!**

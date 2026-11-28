@@ -1,16 +1,16 @@
-# 📱 Guide de Configuration Android Transfer
+# Guide de Configuration Android Transfer
 
-## 🎯 Objectif
+## Objectif
 
 Transférer automatiquement les vidéos créées vers votre émulateur Android Pixel 7 après chaque génération.
 
-## ✅ Prérequis
+## Prérequis
 
 1. **Android Studio installé** avec SDK Platform Tools
 2. **Émulateur Pixel 7 créé** dans Android Studio
 3. **ADB accessible** (Android Debug Bridge)
 
-## 🚀 Installation Rapide
+## Installation Rapide
 
 ### 1. Vérifier que ADB est accessible
 
@@ -75,7 +75,7 @@ python -m modules.android_transfer
 python scripts/setup_android.py
 ```
 
-## 📋 Workflow Complet
+## Workflow Complet
 
 ### Option 1: Transfert automatique (recommandé)
 
@@ -118,7 +118,7 @@ Si vous voulez que l'émulateur démarre automatiquement:
 
 2. **Note**: Le démarrage prend 1-2 minutes
 
-## 🔧 Dépannage
+## Dépannage
 
 ### Problème: ADB non trouvé
 
@@ -175,7 +175,7 @@ ANDROID_EMULATOR_NAME=Nom_Exact_Ici
    adb shell ls -la /sdcard/DCIM/
    ```
 
-## 📱 Emplacements sur Android
+## Emplacements sur Android
 
 Les vidéos sont transférées dans:
 - `/sdcard/DCIM/ContentAuto/` (par défaut)
@@ -187,7 +187,7 @@ Pour changer l'emplacement, modifier dans `.env`:
 ANDROID_DESTINATION=/sdcard/Movies/MyVideos/
 ```
 
-## 🎬 Utilisation Quotidienne
+## Utilisation Quotidienne
 
 ### Workflow optimal:
 
@@ -205,7 +205,7 @@ ANDROID_DESTINATION=/sdcard/Movies/MyVideos/
 - **Créer plusieurs vidéos**: Elles s'accumulent dans le dossier
 - **Organiser**: Les vidéos ont des timestamps dans leurs noms
 
-## 🧪 Commandes Utiles
+## Commandes Utiles
 
 ```bash
 # Diagnostic complet
@@ -233,7 +233,7 @@ adb shell ls -la /sdcard/DCIM/ContentAuto/
 adb shell am start -a android.intent.action.VIEW -t image/* -d file:///sdcard/DCIM/
 ```
 
-## 🎯 Exemple Complet
+## Exemple Complet
 
 ```bash
 # 1. Configuration initiale (une seule fois)
@@ -253,7 +253,7 @@ python main.py
 adb shell ls -la /sdcard/DCIM/ContentAuto/
 ```
 
-## 📞 Support
+## Support
 
 Si problème persistant:
 1. Lancer: `python -m modules.android_transfer`
@@ -263,4 +263,4 @@ Si problème persistant:
 
 ---
 
-**Prêt à automatiser!** 🚀
+**Prêt à automatiser!** 

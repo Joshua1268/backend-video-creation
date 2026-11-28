@@ -53,7 +53,7 @@ Pour transférer automatiquement les vidéos vers votre émulateur Android :
 python3 scripts/setup_android.py
 
 # 3. Ou suivre le guide détaillé
-# Voir ANDROID_SETUP.md
+# Voir docs/ANDROID_SETUP.md
 ```
 
 **Fonctionnalités Android:**
@@ -230,8 +230,9 @@ Chaque thème adapte automatiquement les visuels pour créer une identité cohé
 
 ```
 content_automatisation/
-├── main.py # Point d'entrée script (74 lignes)
-├── api.py # API REST FastAPI (250 lignes)
+├── main.py # Point d'entrée script
+├── main_old.py # Code historique encore utilisé par main.py
+├── api.py # API REST FastAPI
 ├── config.py # Configuration centrale
 ├── requirements.txt # Dépendances Python
 │
@@ -240,11 +241,13 @@ content_automatisation/
 │ ├── keywords.py # Extraction mots-clés multilingue
 │ ├── themes.py # 7 thèmes visuels + mapping
 │ ├── music.py # Musique de fond
-│ ├── media_download.py (TODO)
-│ └── video_creation.py (TODO)
+│ ├── media_download.py # Images et vidéos par mot-clé
+│ ├── video_creation.py # Montage MoviePy
+│ ├── subtitle_renderer.py # Sous-titres mot par mot
+│ └── android_transfer.py # Envoi vers un émulateur Android
 │
-├── scripts/ # Utilitaires
-│ └── download_music.sh
+├── scripts/ # Utilitaires (musique, configuration Android)
+├── docs/ # Guides : Android, voix TTS, exemples d'API
 │
 ├── assets/ # Fichiers générés
 │ ├── audio/ # Fichiers TTS
@@ -316,15 +319,7 @@ content_automatisation/
 ```
 **Résultat :** Supercars, yachts, champagne
 
-**Tous les exemples disponibles dans `/data/`** :
-- `quick_start.json` - Exemples rapides
-- `theme_*.json` - Un fichier par thème (7 thèmes)
-- `advanced_features.json` - Fonctionnalités avancées
-- `use_cases.json` - Cas d'usage par plateforme
-- `multilingual.json` - Support FR, ES, DE...
-- `tips.json` - Conseils et stratégies virales
-- `curl_examples.json` - Commandes curl prêtes
-- `index.json` - Index de tous les fichiers
+D'autres exemples d'appels (curl, Python) sont dans [docs/API_ANDROID_EXAMPLES.md](docs/API_ANDROID_EXAMPLES.md).
 
 ---
 
@@ -391,10 +386,9 @@ Le code legacy (main_old.py) contient encore :
 - Création vidéo avec MoviePy
 - Génération sous-titres
 
-**TODO :**
-- Extraire dans `modules/media_download.py`
-- Extraire dans `modules/video_creation.py`
-- Supprimer main_old.py et api_old.py
+**À faire :**
+- Finir de déplacer ces fonctions vers `modules/media_download.py` et `modules/video_creation.py`
+- Supprimer main_old.py
 
 ---
 
@@ -448,7 +442,7 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
-CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "6000"]
 ```
 
 ### Variables d'environnement
@@ -501,7 +495,7 @@ Code propre et modulaire = facile d'ajouter des fonctionnalités !
 
 ## Licence
 
-MIT License - Libre d'utilisation commerciale
+MIT, voir [LICENSE](LICENSE).
 
 ---
 
@@ -521,5 +515,3 @@ MIT License - Libre d'utilisation commerciale
 *ML Engineer & AI Engineer*
 
 Email : josue.kouassi.ds@gmail.com
-
-Pour questions/support : Voir le dossier `/data/` pour tous les exemples et cas d'usage.

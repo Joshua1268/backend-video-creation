@@ -1,15 +1,15 @@
-# 🎉 TRANSFERT AUTOMATIQUE ANDROID - INSTALLATION COMPLÈTE
+# TRANSFERT AUTOMATIQUE ANDROID - INSTALLATION COMPLÈTE
 
-## ✅ Ce qui a été installé
+## Ce qui a été installé
 
-### 📦 Modules Python
+### Modules Python
 - **`modules/android_transfer.py`**: Module principal pour le transfert vers Android
   - Détection automatique d'ADB
   - Support multi-émulateurs
   - Transfert via ADB push
   - Démarrage automatique optionnel
 
-### ⚙️ Configuration
+### Configuration
 - **`.env`**: Configuré avec les paramètres Android activés
   ```env
   ANDROID_AUTO_TRANSFER=true
@@ -19,7 +19,7 @@
 
 - **`config.py`**: Mis à jour avec les constantes Android
 
-### 🛠️ Scripts d'Assistance
+### Scripts d'Assistance
 1. **`scripts/setup_android.py`**: Assistant interactif complet
    - Diagnostic
    - Configuration guidée
@@ -30,18 +30,18 @@
 3. **`scripts/configure_android.sh`**: Lancement de l'assistant
 4. **`test_android.py`**: Tests de validation
 
-### 📚 Documentation
+### Documentation
 1. **`ANDROID_SETUP.md`**: Guide complet (installation, configuration, troubleshooting)
 2. **`QUICKSTART_ANDROID.md`**: Guide rapide en 3 étapes
 3. **`CHANGELOG_ANDROID.md`**: Documentation des changements
 4. **`README.md`**: Mis à jour avec section Android
 
-### 🔄 Intégration Main
+### Intégration Main
 - **`main.py`**: Modifié pour transférer automatiquement après génération
 
 ---
 
-## 🚀 PROCHAINES ÉTAPES
+## PROCHAINES ÉTAPES
 
 ### 1. Vérifier la configuration ADB
 
@@ -65,15 +65,15 @@ python3 test_android.py
 ```
 
 **Vous devriez voir:**
-- ✅ ADB trouvé
-- ✅ Émulateurs disponibles (dont Pixel_7_API_34)
+- ADB trouvé
+- Émulateurs disponibles (dont Pixel_7_API_34)
 
 ### 3. Démarrer votre émulateur Pixel 7
 
 **Option A: Depuis Android Studio**
 1. Ouvrir Android Studio
 2. Tools → AVD Manager
-3. Cliquer sur ▶️ (Play) pour Pixel 7
+3. Cliquer sur ▶ (Play) pour Pixel 7
 
 **Option B: Depuis le terminal**
 ```bash
@@ -98,16 +98,16 @@ python3 main.py
 
 **Résultat attendu:**
 ```
-🎬 GÉNÉRATEUR DE VIDÉOS VIRALES
+GÉNÉRATEUR DE VIDÉOS VIRALES
 ...
-✅ VIDÉO CRÉÉE: output/final_video.mp4
+VIDÉO CRÉÉE: output/final_video.mp4
 
-📱 Transfert vers Android...
-📤 Transfert de final_video.mp4...
-✅ Vidéo transférée avec succès!
-📍 Emplacement: /sdcard/DCIM/ContentAuto/final_video.mp4
-📸 Média ajouté à la galerie
-✅ Vidéo disponible sur l'émulateur!
+Transfert vers Android...
+Transfert de final_video.mp4...
+Vidéo transférée avec succès!
+Emplacement: /sdcard/DCIM/ContentAuto/final_video.mp4
+Média ajouté à la galerie
+Vidéo disponible sur l'émulateur!
 ```
 
 ### 5. Vérifier sur l'émulateur
@@ -119,7 +119,7 @@ python3 main.py
 
 ---
 
-## 📋 COMMANDES UTILES
+## COMMANDES UTILES
 
 ```bash
 # Diagnostic complet
@@ -149,7 +149,7 @@ adb push output/final_video.mp4 /sdcard/DCIM/
 
 ---
 
-## 🎯 WORKFLOW QUOTIDIEN RECOMMANDÉ
+## WORKFLOW QUOTIDIEN RECOMMANDÉ
 
 ```bash
 # 1. Matin: Démarrer l'émulateur (une fois)
@@ -168,7 +168,7 @@ python3 main.py
 
 ---
 
-## 🔧 TROUBLESHOOTING
+## TROUBLESHOOTING
 
 ### Problème: ADB non trouvé
 ```bash
@@ -223,7 +223,7 @@ nano .env
 
 ---
 
-## 📖 DOCUMENTATION
+## DOCUMENTATION
 
 - **Guide complet**: [ANDROID_SETUP.md](ANDROID_SETUP.md)
 - **Guide rapide**: [QUICKSTART_ANDROID.md](QUICKSTART_ANDROID.md)
@@ -232,17 +232,17 @@ nano .env
 
 ---
 
-## ✨ FONCTIONNALITÉS
+## FONCTIONNALITÉS
 
 ### Ce qui fonctionne maintenant:
 
-✅ **Transfert automatique** après chaque génération de vidéo
-✅ **Détection automatique** de l'émulateur connecté
-✅ **Support multi-émulateurs** (sélection automatique)
-✅ **Intégration galerie** (vidéos visibles immédiatement)
-✅ **Diagnostic complet** (vérification de la configuration)
-✅ **Assistant interactif** (configuration guidée)
-✅ **Gestion d'erreurs** (messages clairs et solutions)
+**Transfert automatique** après chaque génération de vidéo
+**Détection automatique** de l'émulateur connecté
+**Support multi-émulateurs** (sélection automatique)
+**Intégration galerie** (vidéos visibles immédiatement)
+**Diagnostic complet** (vérification de la configuration)
+**Assistant interactif** (configuration guidée)
+**Gestion d'erreurs** (messages clairs et solutions)
 
 ### Options configurables:
 
@@ -253,7 +253,7 @@ nano .env
 
 ---
 
-## 🎉 PRÊT À UTILISER!
+## PRÊT À UTILISER!
 
 Vous êtes maintenant prêt pour un workflow ultra-efficace:
 
@@ -261,7 +261,7 @@ Vous êtes maintenant prêt pour un workflow ultra-efficace:
 2. **Générer des vidéos** (`python3 main.py`)
 3. **Poster directement** depuis l'émulateur
 
-Plus besoin de transférer manuellement! 🚀
+Plus besoin de transférer manuellement! 
 
 ---
 

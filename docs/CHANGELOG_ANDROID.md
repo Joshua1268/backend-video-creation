@@ -1,10 +1,10 @@
-# 📝 Changelog - Module Android Transfer
+# Changelog - Module Android Transfer
 
 ## Version 1.0.0 - 6 Janvier 2026
 
-### ✨ Nouvelle Fonctionnalité: Transfert Automatique vers Android
+### Nouvelle Fonctionnalité: Transfert Automatique vers Android
 
-#### 🎯 Fonctionnalités Ajoutées
+#### Fonctionnalités Ajoutées
 
 1. **Module Android Transfer** (`modules/android_transfer.py`)
    - Détection automatique d'ADB
@@ -36,7 +36,7 @@
    - `.env.example`: Template de configuration
    - README.md mis à jour avec section Android
 
-#### 🔧 Fonctions Principales
+#### Fonctions Principales
 
 ```python
 # Diagnostic
@@ -56,7 +56,7 @@ check_emulator_running()
 start_emulator(name)
 ```
 
-#### 📋 Workflow Utilisateur
+#### Workflow Utilisateur
 
 ```bash
 # 1. Configuration initiale (une fois)
@@ -70,16 +70,16 @@ nano .env  # Configurer ANDROID_AUTO_TRANSFER=true
 python3 main.py
 ```
 
-#### 🎁 Avantages
+#### Avantages
 
-- ✅ **Gain de temps**: Transfert automatique instantané
-- ✅ **Workflow fluide**: Génération → Transfert → Post
-- ✅ **Multi-émulateurs**: Support de plusieurs émulateurs
-- ✅ **Robuste**: Détection et gestion d'erreurs
-- ✅ **Flexible**: Activation/désactivation facile
-- ✅ **Documenté**: Guides complets et troubleshooting
+- **Gain de temps**: Transfert automatique instantané
+- **Workflow fluide**: Génération → Transfert → Post
+- **Multi-émulateurs**: Support de plusieurs émulateurs
+- **Robuste**: Détection et gestion d'erreurs
+- **Flexible**: Activation/désactivation facile
+- **Documenté**: Guides complets et troubleshooting
 
-#### 🔍 Compatibilité
+#### Compatibilité
 
 - **macOS**: Support complet (testé)
 - **Linux**: Support via ADB standard
@@ -87,7 +87,7 @@ python3 main.py
 - **Émulateurs**: Tous les AVD Android Studio
 - **Appareils physiques**: Support via USB (ADB)
 
-#### 📂 Fichiers Ajoutés/Modifiés
+#### Fichiers Ajoutés/Modifiés
 
 **Nouveaux fichiers:**
 - `modules/android_transfer.py`
@@ -105,7 +105,7 @@ python3 main.py
 - `README.md`: Documentation Android
 - `.env`: Configuration Android activée
 
-#### 🚀 Utilisation Recommandée
+#### Utilisation Recommandée
 
 1. **Workflow Quotidien:**
    - Démarrer l'émulateur le matin
@@ -130,7 +130,7 @@ python3 main.py
    python3 test_android.py
    ```
 
-#### 📌 Notes Importantes
+#### Notes Importantes
 
 - **ADB requis**: Android Studio SDK Platform Tools doit être installé
 - **Performance**: Transfert instantané (~1-2 secondes pour une vidéo typique)
@@ -138,7 +138,7 @@ python3 main.py
 - **Galerie**: Les vidéos apparaissent automatiquement dans la galerie
 - **Multi-vidéos**: Génération de plusieurs vidéos = accumulation dans l'émulateur
 
-#### 🔮 Améliorations Futures Possibles
+#### Améliorations Futures Possibles
 
 - [ ] Interface GUI pour configuration
 - [ ] Transfert vers plusieurs émulateurs simultanément
@@ -150,4 +150,4 @@ python3 main.py
 
 ---
 
-**🎉 Prêt pour un workflow de création de contenu ultra-efficace!**
+**Prêt pour un workflow de création de contenu ultra-efficace!**

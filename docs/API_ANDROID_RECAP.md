@@ -1,8 +1,8 @@
-# 🚀 API + Android Transfer - Récapitulatif
+# API + Android Transfer - Récapitulatif
 
-## ✅ Ce qui a été ajouté à l'API
+## Ce qui a été ajouté à l'API
 
-### 📦 Fonctionnalités
+### Fonctionnalités
 
 1. **Paramètres Android dans VideoConfig**
    - `android_transfer`: Activer/désactiver (override .env)
@@ -18,7 +18,7 @@
 3. **Endpoint d'information**
    - `GET /` affiche la config Android active
 
-### 📋 Utilisation
+### Utilisation
 
 #### Mode par défaut (selon .env)
 
@@ -77,7 +77,7 @@ curl -X POST "http://localhost:6000/generate" \
   }'
 ```
 
-## 🎯 Workflow Complet
+## Workflow Complet
 
 ### 1. Démarrer l'émulateur
 
@@ -112,7 +112,7 @@ python3 example_api_android.py
 - Ouvrir la **Galerie** ou **Google Photos**
 - Les vidéos sont dans l'album configuré (ex: ContentAuto)
 
-## 📊 Messages de Statut
+## Messages de Statut
 
 Lors du traitement avec Android Transfer activé:
 
@@ -143,7 +143,7 @@ Lors du traitement avec Android Transfer activé:
 }
 ```
 
-## 🔧 Configuration Recommandée
+## Configuration Recommandée
 
 ### .env optimal pour API
 
@@ -191,7 +191,7 @@ for text in texts:
     print(f"Job: {response.json()['job_id']}")
 ```
 
-## 🎨 Exemples par Thème
+## Exemples par Thème
 
 ### Stoïcisme
 
@@ -240,9 +240,9 @@ curl -X POST "http://localhost:6000/generate" \
   }'
 ```
 
-## 📱 Avantages API + Android
+## Avantages API + Android
 
-### ✅ Workflow Ultra-Efficace
+### Workflow Ultra-Efficace
 
 1. **API en arrière-plan** (daemon)
 2. **Émulateur toujours ouvert**
@@ -250,19 +250,19 @@ curl -X POST "http://localhost:6000/generate" \
 4. **Transfert automatique instantané**
 5. **Poster directement** depuis l'émulateur
 
-### ✅ Automation Complète
+### Automation Complète
 
 - Webhooks → API → Vidéo → Android → Poster
 - Aucune intervention manuelle
 - Scalable (batch de vidéos)
 
-### ✅ Flexibilité
+### Flexibilité
 
 - Config globale (.env) OU par requête
 - Support multi-émulateurs
 - Destinations multiples
 
-## 🧪 Test Rapide
+## Test Rapide
 
 ```bash
 # 1. Vérifier l'API
@@ -287,14 +287,14 @@ done
 adb shell ls -la /sdcard/DCIM/ContentAuto/
 ```
 
-## 📚 Documentation
+## Documentation
 
 - **Exemples curl/Python**: [API_ANDROID_EXAMPLES.md](API_ANDROID_EXAMPLES.md)
 - **Script Python**: [example_api_android.py](example_api_android.py)
 - **API Swagger**: http://localhost:6000/docs
 - **Setup Android**: [ANDROID_SETUP.md](ANDROID_SETUP.md)
 
-## 🎉 Résumé
+## Résumé
 
 **Avant:**
 1. Appeler l'API
@@ -305,9 +305,9 @@ adb shell ls -la /sdcard/DCIM/ContentAuto/
 
 **Maintenant:**
 1. Appeler l'API avec `android_transfer: true`
-2. ✨ **C'est tout!** La vidéo est dans l'émulateur!
+2. **C'est tout!** La vidéo est dans l'émulateur!
 3. Poster
 
 ---
 
-**🚀 Workflow de création de contenu entièrement automatisé!**
+**Workflow de création de contenu entièrement automatisé!**
